@@ -27,16 +27,19 @@ Author : thomas.francart [at] sparna.fr
 
 ```
 insee:FrenchCensus a coos:StatisticalProgram, coos:StatisticalActivity ;
+        # also by transitivity : rdf:type coos:Activity, prov:Activity, skos:Concept ;
 	skos:prefLabel "recensement français"@fr ;
 .
 
 insee:FrenchCensus2021 a coos:StatisticalProgramCycle, coos:StatisticalActivity ;
+        # also by transitivity : rdf:type coos:Activity, prov:Activity, skos:Concept ;
 	skos:prefLabel "recensement français 2021"@fr ;
 	# potential link between cycle and program, not in COOS
 	# coos:isCycleOf insee:FrenchCensus ;
 .
 
 insee:SendQuestionnairesForFrenchCensus2021 a coos:Task, coos:StatisticalActivity ;
+        # also by transitivity : rdf:type coos:Activity, prov:Activity, skos:Concept ;
 	skos:prefLabel "Envoi des questionnaires pour le recensement 2021"@fr ;
 	# link between a Task and a SubProcess
 	xkos:classifiedUnder <http://id.unece.org/activities/subProcess/4.3> ;
@@ -45,6 +48,7 @@ insee:SendQuestionnairesForFrenchCensus2021 a coos:Task, coos:StatisticalActivit
 <http://id.unece.org/activities/subProcess/4.3>
 	a coos:SubProcess ; 
 	a coos:StatisticalProductionActivity ;
+        # also by transitivity : rdf:type coos:Activity, prov:Activity, skos:Concept ;
 	# this is inconsistent as both the instances and the types of these instances use the same class
 	a coos:StatisticalActivity ;
 	skos:broader <http://id.unece.org/activities/phase/4> ;
