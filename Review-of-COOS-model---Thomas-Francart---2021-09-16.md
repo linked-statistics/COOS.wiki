@@ -11,15 +11,27 @@ Author : thomas.francart [at] sparna.fr
 
 - if the model is drawn from specification documents GAMSO and GSPBM, a reference to the corresponding section/paragraph of these specifications should be placed on classes and properties derived from them
 
+--> Do you mean using rdfs:isDefinedBy or with a textual annotation?
+
 ### ProductContent / ProductPresentation
 
 - Classes ProductContent and ProductPresentation MUST be declared subClassOf skos:Concept as they correspond to skos:Concept (from a given skos:ConceptScheme)
+
+--> Done (commit #473ed72)
+
 - The equivalences between ProductContent and ProductPresentation SHOULD be declared with a formal owl:equivalence with an hasValue restriction on the corresponding concept scheme.
+
+--> What do you mean by equivalences between ProductContent and ProductPresentation?
+
 - a skos:definition CAN be added to ProductContent / ProductPresentation to indicate that a skos:ConceptScheme with values is proposed, but not enforced and that additionnal values can be introduced by implementors
+
+--> Done (commit #473ed72)
 
 ### StatisticalInformationObject
 
 - StatisticalInformationObject MUST be declared as subClassOf InformationObject
+
+--> Done (commit #67ee5c4)
 
 ### Activity / StatisticalActivity
 
@@ -70,6 +82,8 @@ insee:SendQuestionnairesForFrenchCensus2021 a coos:Task, coos:StatisticalActivit
 - Would it be relevant to declare StatisticalProduct a subClassOf StatisticalEntity ?
 - If StatisticalProduct is a GSIM class, it MUST be declared subClassOf InformationObject, or StatisticalInformationObject, or StatisticalEntity
 
+--> Done in the meantime
+
 ### Capability
 
 - As with "Activity", probably the class Capability MUST be removed from under skos:Concept
@@ -80,12 +94,15 @@ insee:SendQuestionnairesForFrenchCensus2021 a coos:Task, coos:StatisticalActivit
 - The 2 classes SHOULD be linked with a property, equivalent to the GSIM property "has". Having the 2 classes without a property that links them prevents constructing a consistent Knowledge Graph.
 - Where do you draw the line in terms of scope of which item from the GSIM you put in COOS ? (answer : it is only the items that bridge the 2 models)
 
+--> [Issue](https://github.com/linked-statistics/COOS/issues/88) created on this subject
+
 ### Application Profile
 
 - I understand COOS is supposed to be used in combination with other models, like SKOS or PROV, or ORG. But this is not specified / described anywhere. The ontology SHOULD be complemented with an application profile (specified with SHACL) to indicate how conformant graph data must be created.
 - In particular, COOS does not define many properties to relate the classes it declares, so it is currently impossible/very hard to understand how the classes need to be articulated together.
 - Note : if introducing an application profile, a clarification or clear statement should be made as to whether implementations or local extensions of COOS must comply to the application profile. In other words, it is the application profile that becomes the "interoperability contract", and not the OWL ontology.
 
+--> agreed
 
 ### StatisticalDataset
 
@@ -93,10 +110,13 @@ insee:SendQuestionnairesForFrenchCensus2021 a coos:Task, coos:StatisticalActivit
 	- is it a Dataset that is related to some statistical data ? or is it a Dataset that contains the result of a StatisticProgram(Cycle) ?
 - As a parallel, see how prov:Activity > coos:Activity > coos:StatisticalActivity was modelled, and see if it meaningful to apply this to Datasets, by introducting dcat:Dataset > coos:Dataset > coos:StatisticalDataset
 
+--> In the meantime, it was decided to rename `coos:StatisticalDataset` to `coos:Dataset`, which clarifies a bit, but additional text will also be added to the specification ([issue](https://github.com/linked-statistics/COOS/issues/89) opened).
+
 ### NationalStatisticalInstitute
 
 - A property CAN link a NationalStatisticalInstitute with a Country, as it is a definition criteria of this class.
 
+--> What class could we use for Country? If we limit ourselves to a datatype property giving the ISO 3166 code, we can think of gn:countryCode but it is defined with domain gn:Feature, which is problematic here.
 
 ### Explicit assertion of rdf:type skos:Concept on taxonomy entries
 
