@@ -12,6 +12,7 @@ Author : thomas.francart [at] sparna.fr
 - if the model is drawn from specification documents GAMSO and GSPBM, a reference to the corresponding section/paragraph of these specifications should be placed on classes and properties derived from them
 
 --> Do you mean using rdfs:isDefinedBy or with a textual annotation?
+--> [Thomas 2022-07-06] not rdfs:isDefinedBy, rather dcterms:source pointing to the exact version of the spec where the entity is originally defined.
 
 ### ProductContent / ProductPresentation
 
@@ -22,6 +23,7 @@ Author : thomas.francart [at] sparna.fr
 - The equivalences between ProductContent and ProductPresentation SHOULD be declared with a formal owl:equivalence with an hasValue restriction on the corresponding concept scheme.
 
 --> What do you mean by equivalences between ProductContent and ProductPresentation?
+--> [Thomas 2022-07-06] I meant an equivalence between the owl:Class and the corresponding skos:ConceptScheme. Sorry, I think this applied **on** ProductContent and ProductPresentation but not **between** ProductContent and ProductPresentation.
 
 - a skos:definition CAN be added to ProductContent / ProductPresentation to indicate that a skos:ConceptScheme with values is proposed, but not enforced and that additionnal values can be introduced by implementors
 
@@ -117,6 +119,7 @@ insee:SendQuestionnairesForFrenchCensus2021 a coos:Task, coos:StatisticalActivit
 - A property CAN link a NationalStatisticalInstitute with a Country, as it is a definition criteria of this class.
 
 --> What class could we use for Country? If we limit ourselves to a datatype property giving the ISO 3166 code, we can think of gn:countryCode but it is defined with domain gn:Feature, which is problematic here.
+--> [Thomas 2022-07-06] Good question. To avoid any dependency you could declare your own class Country and a corresponding property. 
 
 ### Explicit assertion of rdf:type skos:Concept on taxonomy entries
 
