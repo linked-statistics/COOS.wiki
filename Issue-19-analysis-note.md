@@ -221,7 +221,7 @@ __Disadvantages__:
 
 This can be tested with the following test data, which will trigger one warning (copy paste SHACL and data into form at https://shacl-play.sparna.fr/play/validate):
 
-```
+```turtle
 @prefix prov:    <http://www.w3.org/ns/prov#>.
 @prefix coos:    <http://id.unece.org/def/coos#>.
 @prefix dcterms: <http://purl.org/dc/terms/>.
