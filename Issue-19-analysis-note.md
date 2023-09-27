@@ -145,40 +145,69 @@ In the OWL file:
 And in the SHACL file:
 
 ```turtle
-@prefix sh:      <http://www.w3.org/ns/shacl#>.
+@prefix sh: <http://www.w3.org/ns/shacl#>.
 @prefix prov:    <http://www.w3.org/ns/prov#>.
 @prefix coos:    <http://id.unece.org/def/coos#>.
 @prefix dcterms: <http://purl.org/dc/terms/>.
-@prefix myshape: <http://id.unece.org/def/coos_shapes#>.
+@prefix coosshapes: <http://id.unece.org/def/coos_shapes#>.
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
 
+# 1. Declare a constraint component
+coosshapes:CheckCoosInputIncludesComponent
+  a sh:ConstraintComponent ;
+  # declare the parameter to use to trigger that constraint
+  sh:parameter [
+    sh:path coosshapes:isIncludedInput ;
+    sh:name "is included input" ;
+    sh:description "Set to true to verify that the value has a class indicated by the coos:inputIncludes annotation on the dcterms:type of this instance" ;
+    sh:datatype xsd:boolean
+  ] ;
+  sh:labelTemplate "The input does not have an expected type" ;
+  # link to validator
+  sh:propertyValidator coosshapes:CheckCoosInputIncludesValidator .
 
-myshape:TaskInputShape a sh:NodeShape ;
-sh:targetClass coos:Task ;
-sh:sparql [
-   a sh:SPARQLConstraint ;
-   skos:definition "Tasks SHOULD have as inputs instances of the classes indicated as coos:inputIncludes on the GSBPM type of the subProcess they belong to;" ;
-   sh:message "Task input does not match the GSBPM expected types" ;
-   # This is just a warning
-   sh:severity sh:Warning .
+# 2. The corresponding validator
+coosshapes:CheckCoosInputIncludesValidator
+  a sh:SPARQLSelectValidator ;
+  sh:message "{$PATH} is not of one of the expected inputs" ;
+  # The SPARQL query
   sh:select """
-         PREFIX dcterms: <http://purl.org/dc/terms/>
-         PREFIX coos: <http://id.unece.org/def/coos#>
-         SELECT ?this
-         WHERE {
-            # Any task that actually belongs to a subProcess
-            ?this a coos:Task .
-            ?this (dcterms:isPartOf|^dcterms:hasPart)* ?subProcess
-            ?subProcess dcterms:type ?gsbpmConcept .
-            # the task uses input of a certain type
-            ?this prov:used ?value .
-            ?value rdf:type ?valueType .
-            # but the subprocess to which the task belongs has a type that does not include the value type as possible input
-            FILTER NOT EXISTS {
-              ?gsbpmConcept coos:inputIncludes ?valueType .
-            }
-         }		
-  """	;			
-] .
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    PREFIX dcterms: <http://purl.org/dc/terms/>
+    PREFIX coos: <http://id.unece.org/def/coos#>
+    SELECT ?this ?value WHERE {
+      # Check the class and super-classes of the value of the property
+      # "?this" will be bound to the node being checked, in our case most often the task subprocess
+      # "?PATH" will be replaced by the value of sh:path, in our case most often prov:used
+      ?this ?PATH ?value .
+      ?value rdf:type/rdfs:subClassOf* ?valueClass .
+      # Trigger a violation if the value class cannot be found as a value of
+      # coos:inputIncludes on the dcterms:type of the task/subprocess
+      FILTER NOT EXISTS {
+         ?this dcterms:type ?gsbpmConcept .
+         ?gsbpmConcept coos:inputIncludes ?valueClass .
+      }
+      # This is just so that if the parameter is set to false in the shape,
+      # The validation will not be triggered
+      FILTER($isIncludedInput)
+    }""" .
+
+# 3. Define our shape with this constraint component
+
+coosshapes:SubProcess a sh:NodeShape ;
+   # shapes apply to all coos:SubProcess
+   sh:targetClass coos:SubProcess ;
+   sh:property [
+      # This rule will trigger a simple Warning, this is not a strong Violation
+      sh:severity sh:Warning ;
+      # on property prov:used (this will be used as the value of ?PATH variable)
+      sh:path prov:used ;
+      # checks that the rdf:type of values are correct according to our rule
+      coosshapes:isIncludedInput true ;
+   ]
+.
+
 ```
 
 __Advantages__:
@@ -190,3 +219,31 @@ __Advantages__:
 __Disadvantages__:
 - none :-)
 
+This can be tested with the following test data, which will trigger one warning (copy paste SHACL and data into form at https://shacl-play.sparna.fr/play/validate):
+
+```
+@prefix prov:    <http://www.w3.org/ns/prov#>.
+@prefix coos:    <http://id.unece.org/def/coos#>.
+@prefix dcterms: <http://purl.org/dc/terms/>.
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex: <http://exemple.fr#>.
+
+# Some example data
+<http://id.unece.org/activities/subProcess/4.1> a skos:Concept ;
+    coos:inputIncludes coos:Dataset, coos:Product ;
+.
+
+# This one is correct
+ex:myCorrectSubProcess a coos:SubProcess ;
+   dcterms:type <http://id.unece.org/activities/subProcess/4.1> ;
+   prov:used ex:myDataset ;
+.
+ex:myDataset a coos:Dataset .
+
+# This one is incorrect
+ex:myINCorrectSubProcess a coos:SubProcess ;
+   dcterms:type <http://id.unece.org/activities/subProcess/4.1> ;
+   prov:used ex:somethingElse ;
+.
+ex:somethingElse a ex:AnotherType .
+```
